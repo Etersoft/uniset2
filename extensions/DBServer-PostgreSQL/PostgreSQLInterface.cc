@@ -267,7 +267,7 @@ DBResult PostgreSQLInterface::makeResult( const pqxx::result& res )
                 col.push_back("");
             else
             {
-                result.setColName(i.num(), i.name());
+                result.setColName(col.size(), i.name());
                 col.push_back( i.as<string>() );
             }
         }
