@@ -15,7 +15,9 @@ jobs:
     steps:
       - name: change repo
         run: |
-             apt-get update && apt-get -y install epm && epm repo change yandex
+             apt-get update && apt-get -y install epm ca-certificates && epm repo change yandex
+             # mirror redirects rpm downloads to https CDN, apt 'http' method can't follow it
+             sed -i 's|http://mirror.yandex.ru|https://mirror.yandex.ru|' /etc/apt/sources.list /etc/apt/sources.list.d/*.list
 
       - name: install packages
         run: |
