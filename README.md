@@ -27,7 +27,7 @@ add-on components and third-party libraries. Python wrapper helps in using the l
 in python scripts.
 
 libuniset requires minimum C++11 (without pqxx support)
-libuniset requires C++17 for pqxx support
+libuniset requires C++17 for pqxx support (C++20 for libpqxx >= 8)
 
 More information:
 * [RU] https://habr.com/post/278535/
