@@ -158,6 +158,27 @@ AC_ARG_ENABLE(pgsql, AC_HELP_STRING([--disable-pgsql], [disable PostgreSQL suppo
 if test ${buildpgsql} = true; then
 	AC_MSG_RESULT([enabled])
 	PKG_CHECK_MODULES(PGSQL,libpqxx)
+
+	dnl libpqxx 7 requires C++17, libpqxx 8 requires C++20.
+	dnl Use the compiler default if it is enough, otherwise add the needed -std.
+	AC_MSG_CHECKING([C++ standard flag for libpqxx])
+	pqxx_std=unknown
+	pqxx_save_CXXFLAGS="$CXXFLAGS"
+	for flag in "" -std=c++17 -std=c++20; do
+		dnl same order as in Makefile: target flags first, then user CXXFLAGS
+		CXXFLAGS="$PGSQL_CFLAGS $flag $pqxx_save_CXXFLAGS"
+		AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <pqxx/pqxx>]], [[]])], [pqxx_std="$flag"; break])
+	done
+	CXXFLAGS="$pqxx_save_CXXFLAGS"
+	if test "$pqxx_std" = unknown; then
+		AC_MSG_RESULT([not found])
+		AC_MSG_ERROR([can't compile with libpqxx headers (libpqxx 8 requires C++20, check compiler and -std in CXXFLAGS) or use --disable-pgsql])
+	fi
+	AC_MSG_RESULT([${pqxx_std:-none needed}])
+	PGSQL_CFLAGS="$PGSQL_CFLAGS $pqxx_std"
+	PQXX_STD="$pqxx_std"
+	AC_SUBST(PQXX_STD)
+
 	AC_SUBST(PGSQL_LIBS)
 	AC_SUBST(PGSQL_CFLAGS)
 else
